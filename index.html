@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123456">
+<title>Power Units</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#dde3e9;--pri:#123456;--acc:#ffc400;
+--ok:#1b7f3b;--warn:#b26a00;--bad:#c62828;--okbg:#e6f4ea;--warnbg:#fff3e0;--badbg:#fdecea}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pri);color:#fff;padding:14px 16px;font-size:20px;font-weight:700;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px}
+header .bolt{color:var(--acc)}
+main{padding:12px 12px 96px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:18px;margin:0 0 8px}
+.big{font-size:48px;font-weight:800;line-height:1.1}
+.sub{color:var(--mute);font-size:16px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row b{text-align:right}
+.status-ok{background:var(--okbg)}.status-warn{background:var(--warnbg)}.status-bad{background:var(--badbg)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700}
+.pill.ok{background:var(--ok);color:#fff}.pill.warn{background:var(--warn);color:#fff}.pill.bad{background:var(--bad);color:#fff}
+.banner{border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:16px}
+.banner.warn{background:var(--warnbg);border:1px solid #f0c27b}
+.banner.bad{background:var(--badbg);border:1px solid #f1a9a0}
+.banner.info{background:#e8f0fe;border:1px solid #b6cdf5}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px 16px;background:var(--pri);color:#fff;width:100%;margin:6px 0;cursor:pointer;display:block;text-align:center;text-decoration:none}
+button.sec,.btn.sec{background:#e3e9ef;color:var(--ink)}
+button.danger{background:var(--bad)}
+button.small{width:auto;display:inline-block;padding:8px 12px;font-size:15px;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,select,textarea{font:inherit;width:100%;padding:12px;border:1px solid #b9c4cf;border-radius:10px;background:#fff}
+input[inputmode=decimal]{font-size:22px}
+.seg{display:flex;gap:6px}.seg button{flex:1;background:#e3e9ef;color:var(--ink);padding:10px}
+.seg button.on{background:var(--pri);color:#fff}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;margin:0;padding:10px 2px;font-size:13px;font-weight:600}
+nav button .i{display:block;font-size:22px}
+nav button.on{color:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}
+.list-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+.list-item:last-child{border-bottom:0}
+.tag{font-size:12px;padding:1px 6px;border-radius:6px;background:#e3e9ef;color:var(--mute);margin-left:4px}
+.tag.buy{background:#fff4cc;color:#7a5a00}.tag.flag{background:var(--badbg);color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal .sheet{background:#fff;width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 16px 24px;max-height:90vh;overflow:auto}
+.hint{font-size:15px;color:var(--mute);margin-top:4px}
+.err{color:var(--bad);font-size:15px;margin-top:6px}
+svg text{font:12px system-ui,sans-serif;fill:var(--mute)}
+.legend{font-size:14px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.hidden{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:16px}
+</style>
+</head>
+<body>
+<header><span class="bolt">⚡</span> Power Units</header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-tab="home" class="on"><span class="i">🏠</span>Home</button>
+  <button data-tab="add"><span class="i">➕</span>Add</button>
+  <button data-tab="history"><span class="i">📋</span>History</button>
+  <button data-tab="insights"><span class="i">📊</span>Insights</button>
+  <button data-tab="settings"><span class="i">⚙️</span>Settings</button>
+</nav>
+<div id="modalRoot"></div>
+<script src="seed.js"></script>
+<script src="xlsx.mini.min.js"></script>
+<script>
+'use strict';
+/* =================== Storage (IndexedDB) =================== */
+const DB_NAME='power-units';
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function loadState(){const db=await idb();return new Promise(res=>{const g=db.transaction('kv').objectStore('kv').get('state');
+  g.onsuccess=()=>res(g.result||null);g.onerror=()=>res(null);});}
+async function saveState(){S.forecast=forecastSummary();const db=await idb();
+  return new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(S,'state');t.oncomplete=()=>res();});}
+
+const DEFAULT_TARIFFS=[
+ {from:'2025-07-01',label:'Tshwane 2025/26',blocks:[[100,297.90],[400,348.64],[650,379.84],[null,409.48]]},
+ {from:'2026-07-01',label:'Tshwane 2026/27',blocks:[[100,324.12],[400,379.32],[650,413.27],[null,445.51]]}
+];
+let S=null;
+const uid=()=>Math.random().toString(36).slice(2,10);
+function freshState(){
+  const sd=window.SEED||{readings:[],purchases:[],excluded:[]};
+  return {version:1,
+    readings:sd.readings.map(r=>({id:uid(),d:r.d,t:r.t,v:r.v,note:''})),
+    purchases:sd.purchases.map(p=>({id:uid(),d:p.d,t:p.t,u:p.u,r:p.r??null,note:p.r==null?'Imported – amount paid not known':''})),
+    settings:{low:100,extra:30,vat:15,backupDays:30,lastBackup:null,lastNotified:null},
+    tariffs:JSON.parse(JSON.stringify(DEFAULT_TARIFFS)),
+    importNotes:sd.excluded||[]};
+}
+
+/* =================== Date helpers =================== */
+const DAY=86400000;
+const pad=n=>String(n).padStart(2,'0');
+const iso=dt=>dt.getFullYear()+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
+const ms=(d,t='12:00')=>{const[y,m,dd]=d.split('-').map(Number);const[h,mi]=(t||'12:00').split(':').map(Number);return new Date(y,m-1,dd,h,mi).getTime();};
+const todayIso=()=>iso(new Date());
+const nowTime=()=>{const n=new Date();return pad(n.getHours())+':'+pad(n.getMinutes());};
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=d=>{const x=typeof d==='number'?new Date(d):new Date(ms(d));return DOW[x.getDay()]+' '+iso(x);};
+const monthKey=t=>{const x=new Date(t);return x.getFullYear()+'-'+pad(x.getMonth()+1);};
+const monthLabel=k=>{const[y,m]=k.split('-');return MON[+m-1]+' '+y;};
+const nf1=new Intl.NumberFormat('en-ZA',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf0=new Intl.NumberFormat('en-ZA',{maximumFractionDigits:0});
+const u1=x=>nf1.format(x);
+const R=x=>'R '+new Intl.NumberFormat('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(x);
+const R0=x=>'R '+nf0.format(Math.round(x));
+const num=s=>{if(s===''||s==null)return NaN;return parseFloat(String(s).replace(/\s/g,'').replace(',','.'));};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =================== Core calculations =================== */
+function sortedReadings(){return S.readings.map(r=>({...r,ts:ms(r.d,r.t)})).sort((a,b)=>a.ts-b.ts);}
+function sortedPurchases(){return S.purchases.map(p=>({...p,ts:ms(p.d,p.t)})).sort((a,b)=>a.ts-b.ts);}
+
+// Consumption between consecutive readings
+function intervals(){
+  const rs=sortedReadings(),ps=sortedPurchases(),out=[];
+  for(let i=1;i<rs.length;i++){
+    const a=rs[i-1],b=rs[i];const days=(b.ts-a.ts)/DAY;if(days<=0)continue;
+    const bought=ps.filter(p=>p.ts>a.ts&&p.ts<=b.ts).reduce((s,p)=>s+p.u,0);
+    let used=a.v+bought-b.v;const raw=used;let flag='';
+    if(used< -0.5){flag='Reading went up more than the units bought – check reading or add the missing purchase';used=0;}
+    else if(used<0)used=0;
+    out.push({a,b,days,bought,used,raw,rate:used/days,flag});
+  }
+  return out;
+}
+// Spread interval use over calendar days -> {dayIso: units}
+function dailyUse(ivs){
+  const m={};
+  for(const iv of ivs){let t=iv.a.ts;const end=iv.b.ts;
+    while(t<end){const d=new Date(t);const next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();
+      const seg=Math.min(next,end)-t;const k=iso(d);m[k]=(m[k]||0)+iv.rate*seg/DAY;t=Math.min(next,end);}}
+  return m;
+}
+// Average use per day over a window ending at 'asOf', using only readings up to asOf
+function rateAsOf(ivs,asOf,win=30){
+  for(const w of [win,60,120,365]){
+    const start=asOf-w*DAY;let used=0,days=0;
+    for(const iv of ivs){if(iv.b.ts>asOf)continue;const s=Math.max(iv.a.ts,start),e=iv.b.ts;if(e<=s)continue;
+      const f=(e-s)/DAY;used+=iv.rate*f;days+=f;}
+    if(days>=7)return{rate:used/days,days,win:w};
+  }
+  return{rate:4,days:0,win:0};
+}
+// Seasonal factor per calendar month from all history (1 = normal)
+function seasonIdx(daily){
+  const sum=Array(12).fill(0),cnt=Array(12).fill(0);let tot=0,n=0;
+  for(const k in daily){const m=+k.slice(5,7)-1;sum[m]+=daily[k];cnt[m]++;tot+=daily[k];n++;}
+  const avg=n?tot/n:1;
+  return sum.map((s,i)=>cnt[i]>=20&&avg>0?Math.min(1.6,Math.max(0.6,(s/cnt[i])/avg)):1);
+}
+// Model: start level/time, base rate, seasonal scaling relative to month of base
+function model(ivs,daily,asOf){
+  const rs=sortedReadings().filter(r=>r.ts<=asOf);if(!rs.length)return null;
+  const last=rs[rs.length-1];const rr=rateAsOf(ivs,last.ts);
+  const idx=seasonIdx(daily);const baseIdx=idx[new Date(last.ts).getMonth()];
+  const purchasesAfter=sortedPurchases().filter(p=>p.ts>last.ts);
+  // level at time T (stepping per day)
+  function levelAt(T){let lvl=last.v,t=last.ts;
+    for(const p of purchasesAfter)if(p.ts<=T)lvl+=p.u;
+    while(t<T){const d=new Date(t);const next=Math.min(T,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime());
+      lvl-=rr.rate*idx[d.getMonth()]/baseIdx*(next-t)/DAY;t=next;}
+    return lvl;}
+  function whenBelow(level){let t=Math.max(Date.now(),last.ts);if(levelAt(t)<level)return t;
+    for(let i=0;i<730;i++){t+=DAY/4;if(levelAt(t)<level)return t;}return null;}
+  return{last,rate:rr.rate,rateInfo:rr,idx,baseIdx,levelAt,whenBelow,purchasesAfter};
+}
+let C={}; // cached calcs
+function recalc(){
+  const ivs=intervals();const daily=dailyUse(ivs);
+  const M=model(ivs,daily,Infinity);
+  C={ivs,daily,M};
+  if(M){C.now=M.levelAt(Date.now());C.lowT=M.whenBelow(S.settings.low);C.emptyT=M.whenBelow(0);
+    C.rateNow=M.rate*M.idx[new Date().getMonth()]/M.baseIdx;}
+}
+function forecastSummary(){return{computedAt:Date.now(),lowDateMs:C.lowT||null,emptyDateMs:C.emptyT||null,estNow:C.now??null};}
+
+/* =================== Tariffs & cost =================== */
+function tariffFor(d){const ts=[...S.tariffs].sort((a,b)=>a.from<b.from?-1:1);let t=ts[0];for(const x of ts)if(x.from<=d)t=x;return t;}
+const vatF=()=>1+S.settings.vat/100;
+function boughtEarlierInMonth(d,t,excludeId){const k=d.slice(0,7),T=ms(d,t);
+  return S.purchases.filter(p=>p.id!==excludeId&&p.d.slice(0,7)===k&&ms(p.d,p.t)<T).reduce((s,p)=>s+p.u,0);}
+// rand paid (incl VAT, excl other charge) -> units, starting from 'start' units already bought this month
+function unitsForRand(rand,d,start=0){let money=rand,u=start;const tf=tariffFor(d),f=vatF();
+  for(const[lim,c]of tf.blocks){const price=c/100*f;const cap=lim==null?Infinity:lim-u;if(cap<=0)continue;
+    const can=money/price;if(can<=cap){u+=can;money=0;break;}u+=cap;money-=cap*price;}
+  return u-start;}
+function randForUnits(units,d,start=0){let left=units,u=start,rand=0;const tf=tariffFor(d),f=vatF();
+  for(const[lim,c]of tf.blocks){const price=c/100*f;const cap=lim==null?Infinity:lim-u;if(cap<=0)continue;
+    const take=Math.min(left,cap);rand+=take*price;u+=take;left-=take;if(left<=0)break;}
+  return rand;}
+function purchaseRand(p){if(p.r!=null)return{rand:p.r,est:false};
+  return{rand:randForUnits(p.u,p.d,boughtEarlierInMonth(p.d,p.t,p.id))+S.settings.extra,est:true};}
+
+/* =================== UI helpers =================== */
+const $=s=>document.querySelector(s);
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600);}
+function modal(html,onMount){const root=$('#modalRoot');root.innerHTML=`<div class="modal"><div class="sheet">${html}</div></div>`;
+  root.querySelector('.modal').addEventListener('click',e=>{if(e.target.classList.contains('modal'))closeModal();});onMount&&onMount(root);}
+function closeModal(){$('#modalRoot').innerHTML='';}
+function statusOf(v){const low=S.settings.low;if(v<low*0.5)return'bad';if(v<low)return'warn';if(v<low*1.5)return'warn';return'ok';}
+let tab='home';
+function go(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render();window.scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function render(){recalc();const f={home:renderHome,add:renderAdd,history:renderHistory,insights:renderInsights,settings:renderSettings}[tab];$('#main').innerHTML='';f();}
+
+/* =================== Calendar reminders =================== */
+function gcalLink(title,details,startMs,weekly){const d=new Date(startMs);const a=iso(d).replace(/-/g,'');
+  const e=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)).replace(/-/g,'');
+  let u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+a+'/'+e+'&details='+encodeURIComponent(details);
+  if(weekly)u+='&recur='+encodeURIComponent('RRULE:FREQ=WEEKLY');return u;}
+function icsDownload(title,details,startMs){const d=new Date(startMs);const a=iso(d).replace(/-/g,'');
+  const e=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)).replace(/-/g,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Power Units//EN','BEGIN:VEVENT','UID:'+uid()+'@powerunits',
+    'DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+a,'DTEND;VALUE=DATE:'+e,
+    'SUMMARY:'+title,'DESCRIPTION:'+details,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT8H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  download(new Blob([ics],{type:'text/calendar'}),'power-units-reminder.ics');}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+
+/* =================== HOME =================== */
+function renderHome(){
+  const m=$('#main');const M=C.M;
+  if(!M){m.innerHTML=`<div class="card"><h2>Welcome</h2><p>Add your first meter reading to start.</p><button onclick="go('add')">Add reading</button></div>`;return;}
+  const st=statusOf(C.now);const daysSince=(Date.now()-M.last.ts)/DAY;let h='';
+  if(C.now<S.settings.low)h+=`<div class="banner bad"><b>Units are low.</b> Estimated ${u1(Math.max(0,C.now))} units left – time to buy.</div>`;
+  if(daysSince>7)h+=`<div class="banner warn">Last reading was ${Math.floor(daysSince)} days ago. Add a reading so the estimate stays accurate.</div>`;
+  const lb=S.settings.lastBackup;if(!lb||Date.now()-lb>S.settings.backupDays*DAY)h+=`<div class="banner info">Time for a backup. <button class="small" onclick="exportExcel(true)">Save Excel + backup</button></div>`;
+  h+=`<div class="card status-${st}"><div class="sub">Units on the meter now (estimated)</div>
+   <div class="big">${u1(Math.max(0,C.now))}</div>
+   <div class="sub">Last reading: <b>${u1(M.last.v)}</b> on ${fmtD(M.last.d)} (${daysSince<1?'today':Math.floor(daysSince)+' day'+(Math.floor(daysSince)===1?'':'s')+' ago'})${M.purchasesAfter.length?' + units bought since':''}</div></div>`;
+  const low=C.lowT,emp=C.emptyT,dl=t=>t?Math.max(0,Math.round((t-Date.now())/DAY)):null;
+  h+=`<div class="card"><h2>Forecast</h2>
+   <div class="row"><span>Using per day</span><b>${u1(C.rateNow)} units</b></div>
+   <div class="row"><span>Below ${S.settings.low} units</span><b>${low?(C.now<S.settings.low?'Now':fmtD(low)+'<br><span class="sub">in '+dl(low)+' days</span>'):'–'}</b></div>
+   <div class="row"><span>Runs out</span><b>${emp?fmtD(emp)+'<br><span class="sub">in '+dl(emp)+' days</span>':'–'}</b></div>
+   <div class="hint">Based on the last ${M.rateInfo.win} days of readings, adjusted for the time of year.</div></div>`;
+  // planner
+  const now=new Date();const eom=new Date(now.getFullYear(),now.getMonth()+1,1).getTime();const needEnd=M.levelAt(eom);
+  const tf=tariffFor(todayIso());const already=boughtEarlierInMonth(todayIso(),'23:59');
+  const price530=unitsForRand(530-S.settings.extra,todayIso(),already);
+  h+=`<div class="card"><h2>Planner</h2>
+   <div class="row"><span>Units left at month end (est.)</span><b>${u1(Math.max(0,needEnd))}</b></div>
+   <div class="row"><span>R530 buys now about</span><b>${u1(price530)} units</b></div>
+   <div class="hint">${already>0?`You already bought ${u1(already)} units this month, so the next units cost more (higher price block).`:`The first 100 units each month are the cheapest (${tf.label}).`}</div>
+   <button class="sec" onclick="showCalc()">What will my money buy?</button></div>`;
+  h+=`<div class="card"><h2>Reminders on your phone</h2>
+   <a class="btn" target="_blank" rel="noopener" href="${gcalLink('Power units below '+S.settings.low+' – buy units','Estimated by Power Units app. Check the meter.',low||Date.now()+DAY)}">📅 Add "units low" reminder for ${low?fmtD(low):'tomorrow'}</a>
+   <a class="btn sec" target="_blank" rel="noopener" href="${gcalLink('Read the electricity meter','Open Power Units and add the reading.',Date.now()+DAY,true)}">📅 Weekly "read the meter" reminder</a>
+   <div class="hint">Opens Google Calendar – tap <b>Save</b>. Add a new "units low" reminder after big changes.</div></div>`;
+  h+=`<button onclick="go('add')">➕ Add reading</button>`;
+  m.innerHTML=h;
+}
+function showCalc(){
+  const d=todayIso(),already=boughtEarlierInMonth(d,'23:59');
+  modal(`<h2>What will my money buy?</h2><label>Amount (R)</label><input id="cR" type="text" inputmode="decimal" autocomplete="off" value="530">
+   <div id="cOut" class="card" style="margin-top:12px"></div>
+   <label>Or: units I want</label><input id="cU" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 150"><div id="cOut2" class="hint"></div>
+   <button class="sec" onclick="closeModal()">Close</button>`,root=>{
+    const upd=()=>{const r=num($('#cR').value);if(r>S.settings.extra){const u=unitsForRand(r-S.settings.extra,d,already);
+      $('#cOut').innerHTML=`<div class="big" style="font-size:36px">${u1(u)} units</div><div class="hint">${R(r)} minus ${R(S.settings.extra)} other charge, at ${tariffFor(d).label} prices${already?`, after ${u1(already)} units already bought this month`:''}. About ${R(r/u)} per unit.</div>`;}else $('#cOut').innerHTML='';};
+    const upd2=()=>{const u=num($('#cU').value);$('#cOut2').innerHTML=u>0?`About <b>${R(randForUnits(u,d,already)+S.settings.extra)}</b>`:'';};
+    $('#cR').oninput=upd;$('#cU').oninput=upd2;upd();});
+}
+
+/* =================== ADD =================== */
+let addMode='reading';
+function renderAdd(){
+  const m=$('#main');
+  m.innerHTML=`<div class="seg" style="margin-bottom:12px"><button id="mR" class="${addMode==='reading'?'on':''}">Meter reading</button><button id="mP" class="${addMode==='purchase'?'on':''}">Bought units</button></div><div id="form" class="card"></div>`;
+  $('#mR').onclick=()=>{addMode='reading';renderAdd();};$('#mP').onclick=()=>{addMode='purchase';renderAdd();};
+  addMode==='reading'?readingForm($('#form')):purchaseForm($('#form'));
+}
+function timeSeg(id,val){return`<div class="seg" id="${id}"><button data-t="07:00" class="${val==='07:00'?'on':''}">Morning</button><button data-t="19:00" class="${val==='19:00'?'on':''}">Evening</button><button data-t="now" class="${val!=='07:00'&&val!=='19:00'?'on':''}">Now</button></div>`;}
+function wireSeg(id,cb){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(b.dataset.t);});}
+function readingForm(el,edit){
+  const r=edit||{d:todayIso(),t:new Date().getHours()<12?'07:00':'19:00',v:'',note:''};let t=r.t;
+  el.innerHTML=`<h2>${edit?'Edit reading':'New meter reading'}</h2>
+   <label>Units showing on the meter</label><input id="rV" type="text" inputmode="decimal" autocomplete="off" step="0.1" value="${r.v}" placeholder="e.g. 221.2">
+   <label>Date</label><input id="rD" type="date" value="${r.d}" max="${todayIso()}">
+   <label>Time</label>${timeSeg('rT',t)}
+   <label>Note (optional)</label><input id="rN" value="${esc(r.note)}" placeholder="e.g. visitors, oven, pool pump">
+   <div id="rErr" class="err"></div>
+   <button id="rSave">Save reading</button>${edit?`<button class="danger" id="rDel">Delete</button><button class="sec" onclick="closeModal()">Cancel</button>`:''}`;
+  wireSeg('rT',v=>t=v);
+  if(!edit)setTimeout(()=>{const x=$('#rV');x&&x.focus();},50);
+  if(edit)$('#rDel').onclick=()=>{if(confirm('Delete this reading?')){S.readings=S.readings.filter(x=>x.id!==edit.id);saveState();closeModal();render();}};
+  $('#rSave').onclick=()=>{
+    const v=num($('#rV').value),d=$('#rD').value,tt=t==='now'?nowTime():t;
+    if(!(v>=0)||v>99999){$('#rErr').textContent='Enter the number on the meter, e.g. 221.2';return;}
+    if(!d){$('#rErr').textContent='Choose a date';return;}
+    const rec={id:edit?edit.id:uid(),d,t:tt,v,note:$('#rN').value.trim()};
+    // compare with what we expected
+    const others=S.readings.filter(x=>x.id!==rec.id);const saved=S.readings;S.readings=others;recalc();
+    const T=ms(d,tt);let expected=null;if(C.M&&T>C.M.last.ts)expected=C.M.levelAt(T);S.readings=saved;
+    const commit=()=>{if(edit)S.readings=S.readings.map(x=>x.id===rec.id?rec:x);else S.readings.push(rec);saveState();closeModal();toast('Reading saved');render();afterSaveCheck();};
+    if(expected!=null&&v-expected>15){
+      const jump=v-expected;
+      modal(`<h2>Did you buy units?</h2><p>The reading is <b>${u1(jump)}</b> units higher than expected (${u1(expected)}).</p>
+       <button id="yb">Yes – add the purchase</button><button class="sec" id="nb">No – save the reading only</button>`,()=>{
+        $('#nb').onclick=commit;
+        $('#yb').onclick=()=>{commit();addMode='purchase';go('add');purchaseForm($('#form'),null,{d,t:tt==='07:00'?'06:00':tt,u:Math.round(jump*10)/10,guess:true});};
+      });return;}
+    if(expected!=null&&expected-v>Math.max(20,C.rateNow*((T-C.M.last.ts)/DAY)*2.5)){
+      if(!confirm(`This reading is ${u1(expected-v)} units LOWER than expected. That means high use. Is ${u1(v)} correct?`))return;}
+    commit();
+  };
+}
+function purchaseForm(el,edit,pre){
+  const p=edit||{d:pre?.d||todayIso(),t:pre?.t||nowTime(),u:pre?.u??'',r:'',note:''};
+  el.innerHTML=`<h2>${edit?'Edit purchase':'Bought units'}</h2>
+   ${pre?.guess?'<div class="banner info">Units filled in from the jump in the reading. Change them to match the slip if you have it.</div>':''}
+   <label>Amount paid (R)</label><input id="pR" type="text" inputmode="decimal" autocomplete="off" value="${p.r??''}" placeholder="e.g. 530">
+   <div id="pHint" class="hint"></div>
+   <label>Units received (from the slip)</label><input id="pU" type="text" inputmode="decimal" autocomplete="off" step="0.1" value="${p.u}" placeholder="e.g. 129.2">
+   <label>Date</label><input id="pD" type="date" value="${p.d}" max="${todayIso()}">
+   <label>Note (optional)</label><input id="pN" value="${esc(p.note||'')}">
+   <div class="hint">Bought before a reading on the same day? The app assumes the purchase happened at the time it is entered. Edit the time below if needed.</div>
+   <label>Time</label><input id="pT" type="time" value="${p.t}">
+   <div id="pErr" class="err"></div>
+   <button id="pSave">Save purchase</button>${edit?`<button class="danger" id="pDel">Delete</button><button class="sec" onclick="closeModal()">Cancel</button>`:''}`;
+  const hint=()=>{const r=num($('#pR').value),d=$('#pD').value||todayIso();
+    if(r>S.settings.extra){const u=unitsForRand(r-S.settings.extra,d,boughtEarlierInMonth(d,$('#pT').value,edit?.id));$('#pHint').innerHTML=`Expected about <b>${u1(u)}</b> units at ${tariffFor(d).label} prices.`;}else $('#pHint').textContent='';};
+  $('#pR').oninput=hint;$('#pD').onchange=hint;hint();
+  if(edit)$('#pDel').onclick=()=>{if(confirm('Delete this purchase?')){S.purchases=S.purchases.filter(x=>x.id!==edit.id);saveState();closeModal();render();}};
+  $('#pSave').onclick=()=>{
+    const u=num($('#pU').value),r=num($('#pR').value),d=$('#pD').value,t=$('#pT').value||'12:00';
+    if(!(u>0)){$('#pErr').textContent='Enter the units received';return;}
+    const rec={id:edit?edit.id:uid(),d,t,u,r:r>0?r:null,note:$('#pN').value.trim()};
+    if(edit)S.purchases=S.purchases.map(x=>x.id===rec.id?rec:x);else S.purchases.push(rec);
+    saveState();closeModal();
+    if(rec.r){const exp=unitsForRand(rec.r-S.settings.extra,d,boughtEarlierInMonth(d,t,rec.id));
+      if(Math.abs(exp-u)>Math.max(1,u*0.01)){
+        const perUnit=(rec.r-S.settings.extra)/u;
+        modal(`<h2>Prices may have changed</h2><p>For ${R(rec.r)} the app expected <b>${u1(exp)}</b> units, but the slip gave <b>${u1(u)}</b>.</p>
+         <p class="hint">This happens when Tshwane changes prices (usually 1 July), when the other charge is not ${R(S.settings.extra)}, or when there was another purchase this month. Your purchase is saved with the real amount, so your costs stay correct.</p>
+         <p>Average on this slip: <b>${R(perUnit)}</b> per unit (after the ${R(S.settings.extra)} charge).</p>
+         <button onclick="closeModal();go('settings')">Check prices in Settings</button><button class="sec" onclick="closeModal()">OK</button>`);}
+      else toast('Purchase saved – matches the price table');}
+    else toast('Purchase saved');
+    render();
+  };
+}
+function afterSaveCheck(){recalc();if(C.now<S.settings.low)notify('Power units running low','About '+u1(Math.max(0,C.now))+' units left. Time to buy.');}
+
+/* =================== HISTORY =================== */
+let histView='entries',histLimit=40;
+function renderHistory(){
+  const m=$('#main');
+  m.innerHTML=`<div class="seg" style="margin-bottom:12px"><button id="hE" class="${histView==='entries'?'on':''}">Entries</button><button id="hM" class="${histView==='months'?'on':''}">Months</button></div><div id="hBody"></div>`;
+  $('#hE').onclick=()=>{histView='entries';renderHistory();};$('#hM').onclick=()=>{histView='months';renderHistory();};
+  histView==='entries'?histEntries($('#hBody')):histMonths($('#hBody'));
+}
+function histEntries(el){
+  const ivByB=new Map(C.ivs.map(iv=>[iv.b.id,iv]));
+  const items=[...sortedReadings().map(r=>({k:'r',ts:r.ts,x:r})),...sortedPurchases().map(p=>({k:'p',ts:p.ts+1,x:p}))].sort((a,b)=>b.ts-a.ts);
+  let h='<div class="card">';
+  for(const it of items.slice(0,histLimit)){
+    if(it.k==='r'){const iv=ivByB.get(it.x.id);
+      h+=`<div class="list-item" data-r="${it.x.id}"><div><b>${u1(it.x.v)}</b> units<div class="sub">${fmtD(it.x.d)} ${it.x.t}${it.x.note?' · '+esc(it.x.note):''}</div></div>
+       <div style="text-align:right">${iv?`<div>used ${u1(iv.used)}</div><div class="sub">${u1(iv.rate)}/day</div>`:''}${iv&&iv.flag?'<span class="tag flag">check</span>':''}</div></div>`;}
+    else{const pr=purchaseRand(it.x);
+      h+=`<div class="list-item" data-p="${it.x.id}"><div><span class="tag buy">BOUGHT</span> <b>+${u1(it.x.u)}</b> units<div class="sub">${fmtD(it.x.d)}${it.x.note?' · '+esc(it.x.note):''}</div></div>
+       <div style="text-align:right"><b>${R(pr.rand)}</b>${pr.est?'<div class="sub">estimated</div>':''}</div></div>`;}
+  }
+  h+='</div>';
+  if(items.length>histLimit)h+=`<button class="sec" id="more">Show more</button>`;
+  h+='<div class="hint">Tap an entry to change or delete it.</div>';
+  el.innerHTML=h;
+  if($('#more'))$('#more').onclick=()=>{histLimit+=60;renderHistory();};
+  el.querySelectorAll('[data-r]').forEach(n=>n.onclick=()=>{const r=S.readings.find(x=>x.id===n.dataset.r);
+    const iv=ivByB.get(r.id);modal('<div id="ef"></div>'+(iv&&iv.flag?`<div class="banner warn" style="margin-top:10px">${iv.flag}</div>`:''),()=>readingForm($('#ef'),r));});
+  el.querySelectorAll('[data-p]').forEach(n=>n.onclick=()=>{const p=S.purchases.find(x=>x.id===n.dataset.p);modal('<div id="ef"></div>',()=>purchaseForm($('#ef'),p));});
+}
+function monthTable(){
+  const by={};
+  for(const k in C.daily){const mk=k.slice(0,7);(by[mk]=by[mk]||{used:0,days:0,bought:0,rand:0,est:false,n:0});by[mk].used+=C.daily[k];by[mk].days++;}
+  for(const p of S.purchases){const mk=p.d.slice(0,7);(by[mk]=by[mk]||{used:0,days:0,bought:0,rand:0,est:false,n:0});const pr=purchaseRand(p);by[mk].bought+=p.u;by[mk].rand+=pr.rand;by[mk].n++;if(pr.est)by[mk].est=true;}
+  const keys=Object.keys(by).sort();
+  return keys.map(k=>{const o=by[k];const[y,mm]=k.split('-').map(Number);const dim=new Date(y,mm,0).getDate();
+    const ly=by[(y-1)+'-'+pad(mm)];return{k,...o,dim,avg:o.days?o.used/o.days:null,lyAvg:ly&&ly.days>=15?ly.used/ly.days:null};});
+}
+function histMonths(el){
+  const rows=monthTable().reverse();
+  let h=`<div class="card" style="overflow-x:auto"><table><tr><th>Month</th><th>Used</th><th>/day</th><th>Bought</th><th>Paid</th><th>vs last yr</th></tr>`;
+  for(const r of rows){const ch=r.avg!=null&&r.lyAvg?Math.round((r.avg/r.lyAvg-1)*100):null;
+    h+=`<tr><td>${monthLabel(r.k)}${r.days&&r.days<r.dim?`<div class="sub">${r.days}/${r.dim} days</div>`:''}</td><td>${r.days?nf0.format(r.used):'–'}</td><td>${r.avg!=null?u1(r.avg):'–'}</td><td>${r.bought?nf0.format(r.bought):'–'}</td><td>${r.rand?R0(r.rand)+(r.est?'*':''):'–'}</td><td>${ch==null?'–':(ch>0?'+':'')+ch+'%'}</td></tr>`;}
+  h+=`</table><div class="hint">Used = units used in that month (spread between readings). * = includes estimated amounts. "vs last yr" compares units per day with the same month last year.</div></div>`;
+  el.innerHTML=h;
+}
+
+/* =================== INSIGHTS =================== */
+function svgLine(points,{w=600,h=220,low=null,proj=null,ymin=0}={}){
+  if(points.length<2)return'<div class="hint">Not enough data yet.</div>';
+  const xs=points.map(p=>p[0]).concat(proj?proj.map(p=>p[0]):[]),ys=points.map(p=>p[1]).concat(proj?proj.map(p=>p[1]):[]).concat(low!=null?[low]:[]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...ys)*1.08,y0=ymin;const L=40,B=24,T=8,Rr=8;
+  const X=x=>L+(x-x0)/(x1-x0||1)*(w-L-Rr),Y=y=>T+(1-(y-y0)/(y1-y0||1))*(h-T-B);
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">`;
+  for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;s+=`<line x1="${L}" x2="${w-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e9ee"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${nf0.format(v)}</text>`;}
+  const months=[];let d=new Date(x0);d=new Date(d.getFullYear(),d.getMonth()+1,1);
+  while(d.getTime()<=x1){months.push(d.getTime());d=new Date(d.getFullYear(),d.getMonth()+1,1);}
+  const step=Math.ceil(months.length/7);months.forEach((t,i)=>{if(i%step)return;s+=`<text x="${X(t)}" y="${h-6}" text-anchor="middle">${MON[new Date(t).getMonth()]}</text>`;});
+  if(low!=null)s+=`<line x1="${L}" x2="${w-Rr}" y1="${Y(low)}" y2="${Y(low)}" stroke="#c62828" stroke-dasharray="5 4"/><text x="${w-Rr}" y="${Y(low)-4}" text-anchor="end" style="fill:#c62828">${low}</text>`;
+  s+=`<polyline fill="none" stroke="#123456" stroke-width="2.5" points="${points.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  if(proj)s+=`<polyline fill="none" stroke="#e08a00" stroke-width="2.5" stroke-dasharray="6 5" points="${proj.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  return s+'</svg>';}
+function svgBars(labels,series,{w=600,h=220,fmt=nf0.format}={}){
+  const max=Math.max(1,...series.flatMap(s=>s.vals.filter(v=>v!=null)))*1.1;const L=40,B=24,T=8,Rr=6;const n=labels.length,gw=(w-L-Rr)/n,bw=gw*0.8/series.length;
+  const Y=v=>T+(1-v/max)*(h-T-B);let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">`;
+  for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="${L}" x2="${w-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e9ee"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;}
+  labels.forEach((lb,i)=>{series.forEach((se,j)=>{const v=se.vals[i];if(v==null)return;const x=L+i*gw+gw*0.1+j*bw;
+    s+=`<rect x="${x}" y="${Y(v)}" width="${bw-1}" height="${Y(0)-Y(v)}" rx="2" fill="${se.c}"><title>${lb}: ${fmt(v)}</title></rect>`;});
+    if(n<=12||i%2===0)s+=`<text x="${L+i*gw+gw/2}" y="${h-6}" text-anchor="middle">${lb}</text>`;});
+  return s+'</svg>';}
+function renderInsights(){
+  const m=$('#main');const M=C.M;if(!M){m.innerHTML='<div class="card">Add readings first.</div>';return;}
+  let h='';
+  // 1. units on meter, last 120 days + projection
+  const from=Date.now()-120*DAY;const pts=sortedReadings().filter(r=>r.ts>=from).map(r=>[r.ts,r.v]);
+  const proj=[];const end=Math.min((C.lowT||Date.now()+60*DAY)+7*DAY,Date.now()+120*DAY);
+  for(let t=M.last.ts;t<=end;t+=DAY)proj.push([t,Math.max(0,M.levelAt(t))]);
+  h+=`<div class="card"><h2>Units on the meter</h2>${svgLine(pts,{low:S.settings.low,proj})}
+   <div class="legend"><span style="--c:#123456">Readings</span><span style="--c:#e08a00">Forecast</span><span style="--c:#c62828">Low level</span></div></div>`;
+  // 2. per-day use by month, this year vs last year
+  const mt=monthTable();const byK=Object.fromEntries(mt.map(r=>[r.k,r]));const now=new Date();const labels=[],cur=[],prev=[];
+  for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+'-'+pad(d.getMonth()+1);const pk=(d.getFullYear()-1)+'-'+pad(d.getMonth()+1);
+    labels.push(MON[d.getMonth()]);cur.push(byK[k]&&byK[k].days>=10?byK[k].avg:null);prev.push(byK[pk]&&byK[pk].days>=10?byK[pk].avg:null);}
+  h+=`<div class="card"><h2>Units per day, by month</h2>${svgBars(labels,[{c:'#b9c4cf',vals:prev},{c:'#123456',vals:cur}],{fmt:v=>nf1.format(v)})}
+   <div class="legend"><span style="--c:#123456">Last 12 months</span><span style="--c:#b9c4cf">Year before</span></div></div>`;
+  // 3. rand per month
+  const rl=[],rv=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const k=d.getFullYear()+'-'+pad(d.getMonth()+1);rl.push(MON[d.getMonth()]);rv.push(byK[k]?byK[k].rand:0);}
+  const tot12=rv.reduce((a,b)=>a+b,0);
+  h+=`<div class="card"><h2>Money spent per month</h2>${svgBars(rl,[{c:'#e0a800',vals:rv}],{fmt:v=>'R'+nf0.format(v)})}
+   <div class="row"><span>Last 12 months</span><b>${R0(tot12)}</b></div><div class="row"><span>Average per month</span><b>${R0(tot12/12)}</b></div></div>`;
+  // 4. year summary
+  const years={};for(const r of mt){const y=r.k.slice(0,4);(years[y]=years[y]||{used:0,days:0,rand:0,bought:0});years[y].used+=r.used;years[y].days+=r.days;years[y].rand+=r.rand;years[y].bought+=r.bought;}
+  h+=`<div class="card"><h2>Per year</h2><table><tr><th>Year</th><th>Used</th><th>/day</th><th>Bought</th><th>Paid</th><th>R/unit</th></tr>`;
+  for(const y of Object.keys(years).sort().reverse()){const o=years[y];h+=`<tr><td>${y}</td><td>${nf0.format(o.used)}</td><td>${o.days?u1(o.used/o.days):'–'}</td><td>${nf0.format(o.bought)}</td><td>${R0(o.rand)}</td><td>${o.bought?R(o.rand/o.bought):'–'}</td></tr>`;}
+  h+=`</table><div class="hint">Part years show only the days with readings. Paid includes estimated amounts where the slip amount is not known.</div></div>`;
+  // 5. spikes
+  const sp=[];const yrAgo=Date.now()-365*DAY;
+  for(const iv of C.ivs){if(iv.b.ts<yrAgo)continue;const base=rateAsOf(C.ivs,iv.a.ts,90).rate;
+    if(iv.used>6&&base>0&&iv.rate>base*1.6)sp.push({iv,base});}
+  h+=`<div class="card"><h2>Unusually high use (last 12 months)</h2>`;
+  if(!sp.length)h+='<div class="hint">Nothing unusual found.</div>';
+  for(const {iv,base} of sp.slice(-8).reverse())h+=`<div class="list-item"><div>${fmtD(iv.a.d)} → ${fmtD(iv.b.d)}<div class="sub">${esc(iv.b.note||iv.a.note||'')}</div></div><div style="text-align:right"><b>${u1(iv.rate)}/day</b><div class="sub">normal ${u1(base)}</div></div></div>`;
+  h+=`<div class="hint">Add a note to a reading (e.g. "visitors" or "pool pump") to remember why.</div></div>`;
+  // 6. readings to check
+  const flagged=C.ivs.filter(iv=>iv.flag&&iv.b.ts>yrAgo);
+  if(flagged.length){h+=`<div class="card"><h2>Readings to check</h2>`;for(const iv of flagged.slice(-6).reverse())h+=`<div class="list-item"><div>${fmtD(iv.a.d)} ${u1(iv.a.v)} → ${fmtD(iv.b.d)} ${u1(iv.b.v)}</div><div class="sub">went up ${u1(-iv.raw)}</div></div>`;
+    h+=`<div class="hint">The reading went up but no purchase was entered. Add the purchase or correct the reading in History.</div></div>`;}
+  // 7. prediction accuracy
+  const rs=sortedReadings();const errs=[];
+  for(let i=rs.length-1;i>0&&errs.length<8;i--){const a=rs[i-1],b=rs[i];if((b.ts-a.ts)/DAY<3)continue;
+    if(sortedPurchases().some(p=>p.ts>a.ts&&p.ts<=b.ts))continue;
+    const prior=C.ivs.filter(iv=>iv.b.ts<=a.ts);const rr=rateAsOf(prior,a.ts);const pred=a.v-rr.rate*(b.ts-a.ts)/DAY;errs.push({b,pred,err:b.v-pred});}
+  if(errs.length){const mae=errs.reduce((s,e)=>s+Math.abs(e.err),0)/errs.length;
+    h+=`<div class="card"><h2>How good are the forecasts?</h2><div class="row"><span>Average miss (last ${errs.length} checks)</span><b>${u1(mae)} units</b></div>`;
+    for(const e of errs.slice(0,4))h+=`<div class="row"><span>${fmtD(e.b.d)}</span><span>forecast ${u1(e.pred)} · actual <b>${u1(e.b.v)}</b></span></div>`;
+    h+=`<div class="hint">Each forecast used only the readings before it.</div></div>`;}
+  // 8. season pattern
+  h+=`<div class="card"><h2>Time-of-year pattern</h2>${svgBars(MON.map(x=>x[0]),[{c:'#5b8fc7',vals:M.idx.map(v=>v*100)}],{fmt:v=>nf0.format(v)+'%'})}
+   <div class="hint">100% = a normal month. Used to adjust the forecast for the months ahead.</div></div>`;
+  m.innerHTML=h;
+}
+
+/* =================== SETTINGS =================== */
+function renderSettings(){
+  const m=$('#main');const s=S.settings;
+  let h=`<div class="card"><h2>Warnings</h2>
+   <label>Warn me below (units)</label><input id="sLow" type="text" inputmode="decimal" autocomplete="off" value="${s.low}">
+   <button class="sec" id="sNotif">🔔 Turn on phone notifications</button>
+   <div class="hint" id="nState"></div></div>`;
+  h+=`<div class="card"><h2>Save &amp; share</h2>
+   <button id="xls">📗 Excel file (share or save)</button>
+   <button class="sec" id="csv">CSV file</button>
+   <button class="sec" id="bak">💾 Backup file</button>
+   <button class="sec" id="rst">Restore from backup file</button><input id="rstF" type="file" accept=".json,application/json" class="hidden">
+   <div class="hint">Last backup: ${s.lastBackup?fmtD(s.lastBackup):'never'}. Your data is only on this phone – save a backup each month and send it to yourself (WhatsApp or email).</div></div>`;
+  h+=`<div class="card"><h2>Prices (Tshwane)</h2>
+   <label>Other charge per purchase (R)</label><input id="sEx" type="text" inputmode="decimal" autocomplete="off" value="${s.extra}">
+   <div class="hint">Each slip so far shows R30 that does not buy units.</div>
+   <label>VAT %</label><input id="sVat" type="text" inputmode="decimal" autocomplete="off" value="${s.vat}">`;
+  for(const t of [...S.tariffs].sort((a,b)=>a.from<b.from?1:-1)){
+    h+=`<div class="card" style="background:#f7f9fb;margin-top:12px"><b>${esc(t.label)}</b> <span class="sub">from ${t.from}</span><table><tr><th>Units in month</th><th>c/kWh excl VAT</th><th>R incl VAT</th></tr>`;
+    let lo=1;for(const[lim,c]of t.blocks){h+=`<tr><td>${lo}–${lim??'up'}</td><td>${c.toFixed(2)}</td><td>${(c/100*vatF()).toFixed(4)}</td></tr>`;lo=(lim||0)+1;}
+    h+=`</table><button class="small sec" data-del="${t.from}" style="margin-top:6px">Remove</button></div>`;}
+  h+=`<button class="sec" id="addT">➕ Add new prices (e.g. from 1 July)</button></div>`;
+  h+=`<div class="card"><h2>About the data</h2><div class="hint">History was imported from Kragverbruik.xlsx: only readings that were typed in (not formula estimates).</div>`;
+  for(const n of S.importNotes)h+=`<div class="hint">• Left out ${esc(n[0])} (${n[1]}): ${esc(n[2])}</div>`;
+  h+=`<div class="hint">Tshwane prices: City of Tshwane 2026/27 tariff notice (1 July 2026). Blocks are counted per calendar month.</div>
+   <button class="danger" id="wipe" style="margin-top:12px">Reset app to imported history</button></div>
+   <div class="hint" style="text-align:center">Power Units v1 · works offline</div>`;
+  m.innerHTML=h;
+  const save=()=>{s.low=num($('#sLow').value)||100;s.extra=num($('#sEx').value)||0;s.vat=num($('#sVat').value)||0;saveState();};
+  ['#sLow','#sEx','#sVat'].forEach(id=>$(id).onchange=()=>{save();toast('Saved');renderSettings();});
+  $('#nState').textContent=!('Notification' in window)?'Notifications are not supported here.':Notification.permission==='granted'?'Notifications are on. The app also checks in the background once a day (if the phone allows it).':Notification.permission==='denied'?'Notifications are blocked – allow them in the phone settings for this app.':'';
+  $('#sNotif').onclick=async()=>{if(!('Notification' in window))return;const p=await Notification.requestPermission();if(p==='granted'){await registerPeriodic();notify('Notifications are on','You will be warned when units drop below '+s.low+'.');}renderSettings();};
+  $('#xls').onclick=()=>exportExcel(false);$('#csv').onclick=exportCSV;$('#bak').onclick=exportBackup;
+  $('#rst').onclick=()=>$('#rstF').click();
+  $('#rstF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.readings||!o.purchases)throw 0;
+    if(confirm(`Replace all data with this backup? (${o.readings.length} readings, ${o.purchases.length} purchases)`)){S=o;await saveState();toast('Backup restored');render();}}catch(_){alert('That is not a Power Units backup file.');}};
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(S.tariffs.length<2)return alert('Keep at least one price table.');if(confirm('Remove these prices?')){S.tariffs=S.tariffs.filter(t=>t.from!==b.dataset.del);saveState();renderSettings();}});
+  $('#addT').onclick=tariffModal;
+  $('#wipe').onclick=async()=>{if(confirm('Delete everything you added and go back to the imported history? Save a backup first if unsure.')){S=freshState();await saveState();render();}};
+}
+function tariffModal(){
+  const last=[...S.tariffs].sort((a,b)=>a.from<b.from?1:-1)[0];const y=new Date().getFullYear();
+  modal(`<h2>New Tshwane prices</h2><div class="hint">Type the prices from the City's notice, in cents per kWh <b>excluding VAT</b>. Old purchases keep their old prices.</div>
+   <label>Valid from</label><input id="tF" type="date" value="${y}-07-01"><label>Name</label><input id="tL" value="Tshwane ${y}/${String(y+1).slice(2)}">
+   ${last.blocks.map((b,i)=>`<label>Block ${i+1}: ${i?last.blocks[i-1][0]+1:1}–${b[0]??'up'} units (c/kWh)</label><input id="tB${i}" type="text" inputmode="decimal" autocomplete="off" value="${b[1]}">`).join('')}
+   <div class="hint">Or enter one slip and let the app suggest a % increase:</div>
+   <div class="two"><input id="tR" type="text" inputmode="decimal" autocomplete="off" placeholder="Paid R"><input id="tU" type="text" inputmode="decimal" autocomplete="off" placeholder="Units"></div>
+   <button class="sec" id="tGuess">Suggest from slip</button><div id="tMsg" class="hint"></div>
+   <button id="tSave">Save prices</button><button class="sec" onclick="closeModal()">Cancel</button>`,()=>{
+    $('#tGuess').onclick=()=>{const r=num($('#tR').value),u=num($('#tU').value);if(!(r>0&&u>0))return;
+      const target=r-S.settings.extra;let lo=0.5,hi=2;const base=last.blocks.map(b=>b[1]);
+      const cost=f=>{let left=u,used=0,rand=0;for(let i=0;i<last.blocks.length;i++){const lim=last.blocks[i][0];const cap=lim==null?Infinity:lim-used;const take=Math.min(left,cap);rand+=take*base[i]*f/100*vatF();used+=take;left-=take;if(left<=0)break;}return rand;};
+      for(let k=0;k<60;k++){const mid=(lo+hi)/2;cost(mid)>target?hi=mid:lo=mid;}const f=(lo+hi)/2;
+      base.forEach((c,i)=>$('#tB'+i).value=(c*f).toFixed(2));$('#tMsg').textContent=`About ${((f-1)*100).toFixed(1)}% ${f>=1?'higher':'lower'} than ${last.label}. Check against the official prices if you can.`;};
+    $('#tSave').onclick=()=>{const from=$('#tF').value;if(!from)return;const blocks=last.blocks.map((b,i)=>[b[0],num($('#tB'+i).value)]);if(blocks.some(b=>!(b[1]>0)))return alert('Fill in all blocks');
+      S.tariffs=S.tariffs.filter(t=>t.from!==from);S.tariffs.push({from,label:$('#tL').value||from,blocks});saveState();closeModal();toast('Prices saved');renderSettings();};
+  });
+}
+
+/* =================== Export =================== */
+function stamp(){return todayIso();}
+function buildWorkbook(){
+  const ivByB=new Map(C.ivs.map(iv=>[iv.b.id,iv]));const ps=sortedPurchases();
+  const rd=[['Date','Day','Time','Reading (units)','Bought since last','Used since last','Days','Units/day','Note']];
+  for(const r of sortedReadings()){const iv=ivByB.get(r.id);
+    rd.push([new Date(r.ts),DOW[new Date(r.ts).getDay()],r.t,r.v,iv?iv.bought||null:null,iv?+iv.used.toFixed(1):null,iv?+iv.days.toFixed(2):null,iv?+iv.rate.toFixed(2):null,(iv&&iv.flag?'CHECK: '+iv.flag+'. ':'')+(r.note||'')]);}
+  const pu=[['Date','Time','Units bought','Amount paid (R)','Amount is estimate','R per unit','Note']];
+  for(const p of ps){const pr=purchaseRand(p);pu.push([new Date(p.ts),p.t,p.u,+pr.rand.toFixed(2),pr.est?'yes':'',+(pr.rand/p.u).toFixed(2),p.note||'']);}
+  const mo=[['Month','Units used','Days covered','Units/day','Same month last year (units/day)','Units bought','Paid (R)','Includes estimate']];
+  for(const r of monthTable())mo.push([r.k,+r.used.toFixed(1),r.days,r.avg!=null?+r.avg.toFixed(2):null,r.lyAvg!=null?+r.lyAvg.toFixed(2):null,+r.bought.toFixed(1),+r.rand.toFixed(2),r.est?'yes':'']);
+  const fc=[['Item','Value'],['Exported',new Date()],['Estimated units now',+(C.now||0).toFixed(1)],['Units per day (forecast)',+(C.rateNow||0).toFixed(2)],
+    ['Below '+S.settings.low+' units around',C.lowT?new Date(C.lowT):''],['Runs out around',C.emptyT?new Date(C.emptyT):'']];
+  const tf=[['Valid from','Name','Block','Up to units','c/kWh excl VAT','R/unit incl VAT']];
+  for(const t of S.tariffs)t.blocks.forEach((b,i)=>tf.push([t.from,t.label,i+1,b[0]??'above',b[1],+(b[1]/100*vatF()).toFixed(4)]));
+  const wb=XLSX.utils.book_new();
+  const add=(rows,name,cols,dateCols=[])=>{const ws=XLSX.utils.aoa_to_sheet(rows,{cellDates:true,dateNF:'yyyy-mm-dd'});ws['!cols']=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name);};
+  add(fc,'Summary',[28,18]);add(rd,'Readings',[12,6,7,15,16,15,7,10,40]);add(pu,'Purchases',[12,7,13,16,16,11,30]);add(mo,'Monthly',[10,11,13,10,30,13,11,16]);add(tf,'Prices',[12,18,7,12,15,16]);
+  return wb;
+}
+async function shareOrDownload(blob,name,mime){
+  try{const file=new File([blob],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  download(blob,name);}
+async function exportExcel(alsoBackup){
+  const wb=buildWorkbook();const out=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
+  const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(alsoBackup){download(blob,'Power-Units-'+stamp()+'.xlsx');exportBackup();return;}
+  await shareOrDownload(blob,'Power-Units-'+stamp()+'.xlsx',blob.type);S.settings.lastBackup=Date.now();saveState();
+}
+function exportCSV(){
+  const rows=[['date','time','type','reading','units_bought','amount_paid_R','amount_estimated','note']];
+  const items=[...sortedReadings().map(r=>({ts:r.ts,row:[r.d,r.t,'reading',r.v,'','','',r.note||'']})),
+    ...sortedPurchases().map(p=>{const pr=purchaseRand(p);return{ts:p.ts,row:[p.d,p.t,'purchase','',p.u,pr.rand.toFixed(2),pr.est?'yes':'',p.note||'']};})].sort((a,b)=>a.ts-b.ts);
+  for(const it of items)rows.push(it.row);
+  const csv=rows.map(r=>r.map(c=>/[",\n]/.test(String(c))?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\r\n');
+  shareOrDownload(new Blob(['﻿'+csv],{type:'text/csv'}),'Power-Units-'+stamp()+'.csv','text/csv');
+}
+function exportBackup(){S.settings.lastBackup=Date.now();saveState();
+  shareOrDownload(new Blob([JSON.stringify(S)],{type:'application/json'}),'Power-Units-backup-'+stamp()+'.json','application/json');toast('Backup made');if(tab==='home')render();}
+
+/* =================== Notifications & service worker =================== */
+async function notify(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const today=todayIso();if(title.startsWith('Power units running low')){if(S.settings.lastNotified===today)return;S.settings.lastNotified=today;saveState();}
+  const reg=await navigator.serviceWorker?.getRegistration();if(reg)reg.showNotification(title,{body,icon:'icon-192.png',tag:'pu'});else new Notification(title,{body});}catch(_){}}
+async function registerPeriodic(){try{const reg=await navigator.serviceWorker.ready;if('periodicSync' in reg){
+  const st=await navigator.permissions.query({name:'periodic-background-sync'});if(st.state==='granted')await reg.periodicSync.register('units-check',{minInterval:12*3600*1000});}}catch(_){}}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{const nw=reg.installing;nw&&nw.addEventListener('statechange',()=>{
+      if(nw.state==='installed'&&navigator.serviceWorker.controller){const b=document.createElement('div');b.className='banner info';b.style.cssText='position:fixed;top:60px;left:12px;right:12px;z-index:10';
+        b.innerHTML='A new version is ready. <button class="small">Update now</button>';b.querySelector('button').onclick=()=>{nw.postMessage('skipWaiting');};document.body.appendChild(b);}});});
+  });
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload();}});
+}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* =================== Start =================== */
+(async()=>{
+  S=await loadState();
+  if(!S){S=freshState();recalc();await saveState();}
+  render();registerPeriodic();
+  if(C.now<S.settings.low)notify('Power units running low','About '+u1(Math.max(0,C.now))+' units left. Time to buy.');
+})();
+</script>
+</body>
+</html>
